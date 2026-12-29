@@ -131,9 +131,13 @@ fi
 # process.  It is not a bash prompt, and below it would become an invisible PS1.
 case $OSTYPE in
 msys* | cygwin* | win32*)
-  if [[ $PROMPT == *'$'[ABCDEFGHLMNPQSTV_]* && $PROMPT != *'$'[\{\(]* ]]; then
+  # A cmd.exe code is one character, in either case.  The character after it must
+  # not extend it into a bash variable name such as $PWD or $HOME.
+  _omb_prompt_cmd_code='\$[ABCDEFGHLMNPQSTVabcdefghlmnpqstv_]($|[^[:alnum:]_])'
+  if [[ $PROMPT =~ $_omb_prompt_cmd_code && $PROMPT != *'$'[\{\(]* ]]; then
     unset -v PROMPT
-  fi ;;
+  fi
+  unset -v _omb_prompt_cmd_code ;;
 esac
 
 # Load all of the plugins that were defined in ~/.bashrc
